@@ -151,7 +151,7 @@ function readPosts() {
 // Instagram account ids are not secrets, so they live in the repository: accounts.json maps a
 // channel to the id Meta shows beside the account under "Generate access tokens".
 const ACCOUNTS = join(ROOT, 'accounts.json');
-const accountIdFor = (name) =>
+export const accountIdFor = (name) =>
   process.env[CHANNELS[name].account] || (existsSync(ACCOUNTS) ? JSON.parse(readFileSync(ACCOUNTS, 'utf8'))[name] : undefined);
 
 const readLog = () => (existsSync(LOG) ? JSON.parse(readFileSync(LOG, 'utf8')) : {});
@@ -168,7 +168,7 @@ export function stateOf(post, log, now = Date.now()) {
 
 // ---------------------------------------------------------------- the APIs
 
-async function api(method, url, params) {
+export async function api(method, url, params) {
   const u = new URL(url);
   let body;
   if (method === 'GET') for (const [k, v] of Object.entries(params)) u.searchParams.set(k, String(v));
@@ -199,7 +199,7 @@ const isVideo = (url) => ['.mp4', '.mov'].includes(extname(new URL(url).pathname
 // graph.instagram.com and /me is the account. One from Facebook Login for Business or a
 // system user (EAA…) talks to graph.facebook.com, where /me is a person or a system user and
 // the Instagram account has to be found through what that token can reach.
-async function igAccount(token, accountId) {
+export async function igAccount(token, accountId) {
   if (token.startsWith('IG')) {
     const me = await api('GET', `${IG}/me`, { fields: 'user_id,username', access_token: token });
     return { base: IG, id: me.user_id ?? me.id, username: me.username };
