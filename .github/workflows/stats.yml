@@ -1,0 +1,32 @@
+name: stats
+
+# Run by hand: what each published Instagram post and Reel reached. Reads only.
+# The file it leaves is encrypted, because artifacts of a public repository are public.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bin/stats.mjs collect stats.enc
+        env:
+          IG_IT_TOKEN: ${{ secrets.IG_IT_TOKEN }}
+          IG_DK_TOKEN: ${{ secrets.IG_DK_TOKEN }}
+          IG_EN_TOKEN: ${{ secrets.IG_EN_TOKEN }}
+          IG_IT_ACCOUNT_ID: ${{ secrets.IG_IT_ACCOUNT_ID }}
+          IG_DK_ACCOUNT_ID: ${{ secrets.IG_DK_ACCOUNT_ID }}
+          IG_EN_ACCOUNT_ID: ${{ secrets.IG_EN_ACCOUNT_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stats
+          path: stats.enc
+          retention-days: 7
